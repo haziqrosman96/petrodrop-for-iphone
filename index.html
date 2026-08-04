@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petro Drop - Cash Drop Management System</title>
+  <style>
+    :root {
+      --bg: #07131f;
+      --panel: rgba(9, 24, 36, 0.84);
+      --panel-2: rgba(255,255,255,0.12);
+      --text: #eef7f6;
+      --muted: #9db7b6;
+      --line: rgba(179, 235, 232, 0.14);
+      --accent: #00a19c;
+      --accent-2: #ffd100;
+      --danger: #ef4444;
+      --shadow: 0 18px 50px rgba(0,0,0,0.30);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0,161,156,0.24), transparent 28%),
+        radial-gradient(circle at top right, rgba(255,209,0,0.16), transparent 25%),
+        linear-gradient(135deg, #04111b, #071f2b 55%, #06121d);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .brand, .stats, .card, .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -80px auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,161,156,0.34), transparent 64%), radial-gradient(circle at 35% 35%, rgba(255,209,0,0.16), transparent 40%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #bffcf9;
+      padding: 8px 12px;
+      border: 1px solid rgba(0,161,156,0.30);
+      border-radius: 999px;
+      background: rgba(0,161,156,0.10);
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(135deg, #00b3ad, #007e79);
+      box-shadow: 0 10px 22px rgba(0,161,156,0.24);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(179,235,232,0.12);
+      box-shadow: none;
+    }
+
+    .stats {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(8, 32, 43, 0.58);
+      border: 1px solid rgba(179,235,232,0.10);
+    }
+
+    .metric .label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .metric .value { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+    .metric .delta { margin-top: 6px; font-size: 12px; color: #bffcf9; }
+
+    .content {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.3fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .card p.desc {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d7fffd;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(3, 16, 24, 0.64);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
+
+    input[readonly] { cursor: default; opacity: 0.92; }
+    textarea { min-height: 92px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #7c8aa5; }
+
+    .hint {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(0,161,156,0.10);
+      border: 1px solid rgba(0,161,156,0.22);
+      color: #bffcf9;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap { overflow: hidden; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      color: #e8fffe;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(12px);
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: #eef2ff;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.04); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pending { background: rgba(255,209,0,0.16); color: #fff4b0; }
+    .approved { background: rgba(0,161,156,0.18); color: #c8fffb; }
+    .rejected { background: rgba(239,68,68,0.16); color: #fecaca; }
+
+    .amount { font-weight: 800; }
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+      justify-content: flex-end;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn.small {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .btn.danger {
+      color: #fff;
+      background: linear-gradient(135deg, #ff5a5f, #e11d48);
+      box-shadow: 0 10px 20px rgba(239,68,68,0.2);
+    }
+
+    .hidden { display: none !important; pointer-events: none !important; }
+
+    .license-gate.hidden {
+      display: none !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
+    }
+
+    body.license-locked .app { display: none; }
+    body.license-unlocked .app { display: block; pointer-events: auto; }
+
+    .license-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 12000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top, rgba(0,161,156,0.18), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(255,209,0,0.12), transparent 22%),
+        linear-gradient(135deg, #04111b, #071f2b 55%, #06121d);
+    }
+
+    .license-card {
+      width: min(920px, 100%);
+      background: rgba(9, 24, 36, 0.96);
+      border: 1px solid rgba(179, 235, 232, 0.18);
+      border-radius: 28px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.48);
+      backdrop-filter: blur(18px);
+      padding: 28px;
+    }
+
+    .license-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .license-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 209, 0, 0.28);
+      background: rgba(255, 209, 0, 0.08);
+      color: #ffe9a4;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .license-title {
+      margin: 12px 0 10px;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1;
+    }
+
+    .license-subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 760px;
+      font-size: 15px;
+    }
+
+    .license-info {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .license-info .info-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .license-info .info-box .k {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b9d7de;
+      margin-bottom: 8px;
+    }
+
+    .license-info .info-box .v {
+      font-size: 14px;
+      font-weight: 700;
+      color: #eef2ff;
+      word-break: break-all;
+    }
+
+    .license-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .license-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .license-machine-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .license-machine-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .license-machine-row .btn {
+      white-space: nowrap;
+      padding-inline: 14px;
+    }
+
+    .license-message {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+      color: #cbe5ff;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 46px;
+    }
+
+    .license-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .license-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: min(560px, 100%);
+      background: #111a33;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.45);
+      padding: 22px;
+      max-height: 92vh;
+      overflow: auto;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .modal .field { margin-bottom: 12px; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .detail {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .detail .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #d7fffd; margin-bottom: 6px; }
+    .detail .v { font-size: 14px; color: #eef2ff; font-weight: 600; line-height: 1.45; }
+    .detail.full { grid-column: 1 / -1; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .approve-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .approve-strip .btn { flex: 1; min-width: 140px; }
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 16000;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 240px;
+      max-width: min(420px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(9, 24, 36, 0.96);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.28);
+      color: #eef7f6;
+      font-size: 13px;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+      pointer-events: auto;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      border-color: rgba(0,161,156,0.34);
+      background: rgba(0,161,156,0.14);
+    }
+
+    .toast.error {
+      border-color: rgba(239,68,68,0.34);
+      background: rgba(239,68,68,0.16);
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 15500;
+      pointer-events: none;
+    }
+
+    .dialog-backdrop.show {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .dialog {
+      width: min(720px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      background: #111a33;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.45);
+      padding: 22px;
+    }
+
+    .dialog h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .dialog p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .dialog .field {
+      margin-bottom: 12px;
+    }
+
+    .dialog .detail-grid {
+      margin-top: 12px;
+    }
+
+    .dialog .detail.full {
+      grid-column: 1 / -1;
+    }
+
+
+    @media (max-width: 1080px) {
+      .hero, .content { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 16px; }
+      .form-grid, .metric-grid, .detail-grid { grid-template-columns: 1fr; }
+      .table-wrap { overflow-x: auto; }
+      .table-tools input, .table-tools select { min-width: 100%; }
+      tbody td, thead th { padding: 12px 10px; }
+    }
+  </style>
+
+  <meta name="theme-color" content="#07131f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+</head>
+<body class="license-locked">
+
+  <div class="license-gate" id="licenseGate">
+    <div class="license-card">
+      <div class="license-head">
+        <div>
+          <div class="license-tag">Petro Drop License Activation</div>
+          <h1 class="license-title">Activate Petro Drop</h1>
+          <p class="license-subtitle">
+            This station app runs offline and requires a valid license key tied to a single machine.
+            Enter the customer details below, then paste the activation key to unlock the system.
+          </p>
+        </div>
+        <div style="min-width:220px; max-width: 280px; flex: 1;">
+          <div class="license-note">One license per PC. Machine ID is generated locally and stays on this device.</div>
+        </div>
+      </div>
+
+      <div class="license-info" id="licenseInfo">
+        <div class="info-box"><div class="k">Product</div><div class="v">Petro Drop</div></div>
+        <div class="info-box"><div class="k">Mode</div><div class="v">Offline Desktop License</div></div>
+        <div class="info-box"><div class="k">Activation</div><div class="v" id="licenseStatusText">Not Activated</div></div>
+        <div class="info-box"><div class="k">Expiry</div><div class="v" id="licenseExpiryText">Shown after activation</div></div>
+      </div>
+
+      <div class="license-grid">
+        <div class="field full">
+          <label for="machineId">Machine ID</label>
+          <div class="license-machine-row">
+            <input id="machineId" readonly autocomplete="off" />
+            <button class="btn secondary" type="button" onclick="copyMachineId()">Copy</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="licenseCustomer">Customer Name</label>
+          <input id="licenseCustomer" placeholder="Petronas Station name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="licenseStation">Station / Outlet</label>
+          <input id="licenseStation" placeholder="Station code or outlet name" autocomplete="off" />
+        </div>
+        <div class="field full">
+          <label for="licenseKey">License Key</label>
+          <input id="licenseKey" placeholder="Paste license key here" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="license-actions">
+        <button type="button" class="btn secondary" onclick="requestLicense()">Request License</button>
+        <button type="button" class="btn" onclick="activateLicense()">Activate License</button>
+      </div>
+
+      <div class="license-message" id="licenseMessage">Enter the details above, then activate the license to open the app.</div>
+      <div class="license-note">
+        Petro Drop uses an offline machine-bound license. Use Request License to copy the Machine ID and customer details for WhatsApp or email submission. Powered by RT Solution.
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <section class="hero">
+      <div class="brand">
+        <div class="eyebrow">Petronas Cash Drop Management System</div>
+        <h1>Petro Drop</h1>
+        <div class="subtitle">
+          A secure cash drop tracking app for recording who dropped the money, the date and time,
+          the amount, and the approval workflow in one clean system.
+        </div>
+        <div class="hero-actions">
+          <button class="btn" onclick="scrollToForm()">New Money Drop</button>
+          <button type="button" class="btn secondary" onclick="exportCSV()">Export History</button>
+          <button type="button" class="btn secondary" id="licenseBadge" style="display:none;">Licensed</button>
+        </div>
+        <div class="footer-note">
+          Built for station operations, shift handover, and approval traceability. Powered by RT Solution.
+        </div>
+      </div>
+
+      <aside class="stats">
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">Today Drop Count</div>
+            <div class="value" id="metricCount">0</div>
+            <div class="delta">Auto updated</div>
+          </div>
+          <div class="metric">
+            <div class="label">Pending Approval</div>
+            <div class="value" id="metricPending">0</div>
+            <div class="delta">Needs manager review</div>
+          </div>
+          <div class="metric">
+            <div class="label">Approved Total</div>
+            <div class="value" id="metricApproved">0</div>
+            <div class="delta">Verified records</div>
+          </div>
+          <div class="metric">
+            <div class="label">Today Amount</div>
+            <div class="value">RM <span id="metricAmount">0.00</span></div>
+            <div class="delta">Updated live</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="content" id="formSection">
+      <div class="card">
+        <h2>New Money Drop</h2>
+        <p class="desc">Capture every drop record with automatic status tracking and approval details.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="dropId">Drop ID</label>
+            <input id="dropId" placeholder="Auto generated" readonly />
+          </div>
+          <div class="field">
+            <label for="cashier">Cashier / Staff Name</label>
+            <input id="cashier" placeholder="Enter name" />
+          </div>
+          <div class="field">
+            <label for="dropDate">Date</label>
+            <input id="dropDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="dropTime">Time</label>
+            <input id="dropTime" type="time" />
+          </div>
+          <div class="field">
+            <label for="amount">Amount (RM)</label>
+            <input id="amount" type="number" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="station">Station / Counter</label>
+            <input id="station" placeholder="e.g. Counter 1" />
+          </div>
+          <div class="field full">
+            <label for="remarks">Remarks</label>
+            <textarea id="remarks" placeholder="Optional notes about the cash drop"></textarea>
+          </div>
+          <div class="field full">
+            <div class="hint">Status is automatically set to <strong>Pending</strong> after save. Staff cannot choose approval status.</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="saveRecordBtn">Save Record</button>
+          <button type="button" class="btn secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+          <button type="button" class="btn secondary" onclick="clearForm()">Clear Form</button>
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <h2>Money Drop History</h2>
+        <p class="desc">Search and filter all records by name, status, or date.</p>
+        <p class="desc" style="margin-top:-6px; margin-bottom:12px; color:#f8d38a;">Pending records can only be approved or rejected after admin login.</p>
+
+        <div class="history-actions">
+          <button type="button" class="btn secondary small" id="adminLoginBtn">Admin Login</button>
+          <button type="button" class="btn danger small hidden" id="clearHistoryBtn">Clear History</button>
+          <button type="button" class="btn secondary small hidden" id="adminLogoutBtn">Logout</button>
+        </div>
+
+        <div class="table-tools" style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+          <input id="searchInput" placeholder="Search cashier, ID, approver, remarks..." oninput="renderTable()" style="flex:1; min-width:240px;" />
+          <select id="filterStatus" onchange="renderTable()" style="min-width:180px;">
+            <option value="All">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div style="overflow:auto; max-height: 560px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Drop ID</th>
+                <th>Date</th>
+                <th>Cashier</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Approved By</th>
+                <th style="width:170px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal-backdrop" id="adminModal">
+      <div class="modal">
+        <h3>Admin Login</h3>
+        <p>Enter the admin PIN to unlock history management functions.</p>
+        <div class="field">
+          <label for="adminName">Approver Name</label>
+          <input id="adminName" type="text" placeholder="Manager / Supervisor name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="adminPin">Admin PIN</label>
+          <input id="adminPin" type="password" placeholder="Enter PIN" autocomplete="off" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn secondary small" onclick="closeAdminModal()">Cancel</button>
+          <button class="btn small" onclick="submitAdminLogin()">Unlock</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="recordModal">
+      <div class="modal">
+        <h3>Money Drop Details</h3>
+        <p>View the full submission and approve or reject if you are logged in as admin.</p>
+
+        <div class="detail-grid" id="recordDetailGrid"></div>
+
+        <div class="field full hidden" id="managerRemarkField" style="margin-top: 14px;">
+          <label for="managerRemark">Manager / Supervisor Remarks</label>
+          <textarea id="managerRemark" placeholder="Write approval or rejection note..."></textarea>
+        </div>
+
+        <div class="approve-strip hidden" id="approvalStrip">
+          <button class="btn" onclick="modalSetStatus('Approved')">Approve</button>
+          <button class="btn danger" onclick="modalSetStatus('Rejected')">Reject</button>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn secondary small" onclick="closeRecordModal()">Close</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="dialog-backdrop" id="customDialog" aria-hidden="true">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <h3 id="dialogTitle">Message</h3>
+        <p id="dialogMessage"></p>
+        <div id="dialogExtra"></div>
+        <div class="dialog-actions" id="dialogActions"></div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <script>
+    const ADMIN_PIN = 'PDR-2468';
+    const LICENSE_SECRET = 'PETRODROP-2026-RTS';
+    const LICENSE_KEY_STORAGE = 'petroDropLicense';
+    const MACHINE_ID_STORAGE = 'petroDropMachineId';
+    const RECORDS_STORAGE = 'petroDropRecords';
+
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(RECORDS_STORAGE);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(RECORDS_STORAGE, JSON.stringify(records));
+      } catch (err) {
+        console.error('Failed to save records', err);
+        showToast('Could not save records. Storage may be full.', 'error');
+      }
+    }
+
+    const records = loadRecords();
+
+    const body = document.getElementById('tableBody');
+    const dateEl = document.getElementById('dropDate');
+    const timeEl = document.getElementById('dropTime');
+    const dropIdEl = document.getElementById('dropId');
+    const adminModal = document.getElementById('adminModal');
+    const recordModal = document.getElementById('recordModal');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const adminPin = document.getElementById('adminPin');
+    const adminName = document.getElementById('adminName');
+    const recordDetailGrid = document.getElementById('recordDetailGrid');
+    const managerRemark = document.getElementById('managerRemark');
+    const managerRemarkField = document.getElementById('managerRemarkField');
+    const approvalStrip = document.getElementById('approvalStrip');
+
+    body.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      if (action === 'view') {
+        viewRecord(id);
+      } else if (action === 'edit') {
+        editRecord(id);
+      }
+    });
+
+    const toastStack = document.getElementById('toastStack');
+    const customDialog = document.getElementById('customDialog');
+    const dialogTitleEl = document.getElementById('dialogTitle');
+    const dialogMessageEl = document.getElementById('dialogMessage');
+    const dialogExtraEl = document.getElementById('dialogExtra');
+    const dialogActionsEl = document.getElementById('dialogActions');
+
+    let dialogCleanup = null;
+
+    function getOrCreateMachineId() {
+      let id = String(localStorage.getItem(MACHINE_ID_STORAGE) || '').trim().toUpperCase();
+      const valid = /^PD-[A-Z0-9]{4}(?:-[A-Z0-9]{4}){3}$/.test(id);
+      if (!valid) {
+        const bytes = new Uint8Array(8);
+        crypto.getRandomValues(bytes);
+        id = 'PD-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase().match(/.{1,4}/g).join('-');
+        localStorage.setItem(MACHINE_ID_STORAGE, id);
+      }
+      return id;
+    }
+
+    function normalizeText(value) {
+      return String(value || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    }
+
+    function hashCode(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase();
+    }
+
+    function base64UrlEncode(str) {
+      return btoa(unescape(encodeURIComponent(str)))
+        .replace(/=/g, '')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_');
+    }
+
+    function base64UrlDecode(str) {
+      const padded = str.replace(/-/g, '+').replace(/_/g, '/')
+        + '='.repeat((4 - (str.length % 4)) % 4);
+      return decodeURIComponent(escape(atob(padded)));
+    }
+
+    function signLicensePayload(payload) {
+      const seed = [
+        normalizeText(payload.customer),
+        normalizeText(payload.station),
+        normalizeText(payload.machineId),
+        normalizeText(payload.expiry),
+        LICENSE_SECRET
+      ].join('|');
+      return hashCode(seed + '|' + hashCode(seed.split('').reverse().join(''))).slice(0, 10);
+    }
+
+    function buildLicenseKey(payload) {
+      const packed = base64UrlEncode(JSON.stringify(payload));
+      const signature = signLicensePayload(payload);
+      return `PDR1.${packed}.${signature}`;
+    }
+
+    function parseLicenseKey(key) {
+      const match = String(key || '').trim().match(/^PDR1\.([A-Za-z0-9_-]+)\.([A-Z0-9]{6,10})$/i);
+      if (!match) return null;
+      try {
+        const payload = JSON.parse(base64UrlDecode(match[1]));
+        const signature = match[2].toUpperCase();
+        return signLicensePayload(payload) === signature ? payload : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function readLicensePayload() {
+      const raw = localStorage.getItem(LICENSE_KEY_STORAGE);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function setLicenseMessage(text, good = false) {
+      licenseMessageEl.textContent = text;
+      licenseMessageEl.style.color = good ? '#c8fffb' : '#cbe5ff';
+      licenseMessageEl.style.borderColor = good ? 'rgba(0,161,156,0.30)' : 'rgba(255,255,255,0.08)';
+      licenseMessageEl.style.background = good ? 'rgba(0,161,156,0.10)' : 'rgba(255,255,255,0.05)';
+    }
+
+    function copyTextFallback(text, onSuccess) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      temp.style.top = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      try {
+        document.execCommand('copy');
+        onSuccess?.();
+      } catch {
+        showCopyDialog(text);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function copyMachineId() {
+      const value = machineIdEl.value.trim();
+      if (!value) {
+        setLicenseMessage('Machine ID is not ready yet. Please refresh the app.', false);
+        return;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(value).then(() => {
+          setLicenseMessage('Machine ID copied to clipboard.', true);
+        }).catch(() => copyTextFallback(value, () => setLicenseMessage('Machine ID copied to clipboard.', true)));
+      } else {
+        copyTextFallback(value, () => setLicenseMessage('Machine ID copied to clipboard.', true));
+      }
+    }
+
+    function requestLicense() {
+      const requestText = [
+        'Petro Drop License Request',
+        `Customer: ${licenseCustomerEl.value.trim() || '(blank)'}`,
+        `Station: ${licenseStationEl.value.trim() || '(blank)'}`,
+        `Machine ID: ${machineIdEl.value.trim() || '(missing)'}`,
+      ].join('\n');
+
+      const ready = () => setLicenseMessage('License request copied. Send it via WhatsApp or email to RT Solution to generate your key.', true);
+
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(requestText).then(ready).catch(() => copyTextFallback(requestText, ready));
+      } else {
+        copyTextFallback(requestText, ready);
+      }
+    }
+
+    function activateLicense() {
+      const customer = licenseCustomerEl.value.trim();
+      const station = licenseStationEl.value.trim();
+      const machineId = machineIdEl.value.trim();
+      const enteredKey = licenseKeyEl.value.trim();
+
+      if (!customer || !station || !machineId || !enteredKey) {
+        setLicenseMessage('Please fill in customer, station, machine ID, and license key.');
+        return;
+      }
+
+      const payload = parseLicenseKey(enteredKey);
+      if (!payload) {
+        setLicenseMessage('Invalid license key. Please check the key and try again.');
+        return;
+      }
+
+      const expiryDate = new Date(`${payload.expiry}T23:59:59`);
+      if (Number.isNaN(expiryDate.getTime()) || expiryDate < new Date()) {
+        setLicenseMessage('This license has expired. Please use a valid license key.');
+        return;
+      }
+
+      if (
+        normalizeText(payload.customer) !== normalizeText(customer) ||
+        normalizeText(payload.station) !== normalizeText(station) ||
+        normalizeText(payload.machineId) !== normalizeText(machineId)
+      ) {
+        setLicenseMessage('License key does not match the entered customer, station, or machine ID.');
+        return;
+      }
+
+      localStorage.setItem(LICENSE_KEY_STORAGE, JSON.stringify({
+        ...payload,
+        key: enteredKey,
+        activatedAt: new Date().toISOString()
+      }));
+      unlockApp('License activated successfully.', payload);
+    }
+
+    function unlockApp(message, payload = null) {
+      document.body.classList.remove('license-locked');
+      document.body.classList.add('license-unlocked');
+
+      if (licenseGate) {
+        licenseGate.classList.add('hidden');
+        licenseGate.style.display = 'none';
+        licenseGate.style.pointerEvents = 'none';
+        licenseGate.setAttribute('aria-hidden', 'true');
+      }
+
+      const appEl = document.querySelector('.app');
+      if (appEl) {
+        appEl.style.display = 'block';
+        appEl.style.pointerEvents = 'auto';
+      }
+
+      document.querySelectorAll('.modal-backdrop').forEach(el => {
+        el.classList.remove('show');
+        el.style.display = 'none';
+        el.style.pointerEvents = 'none';
+      });
+
+      document.body.style.pointerEvents = 'auto';
+      document.documentElement.style.pointerEvents = 'auto';
+      document.querySelectorAll('input, textarea, select, button').forEach(el => {
+        el.disabled = false;
+        el.readOnly = false;
+        el.removeAttribute('disabled');
+        el.removeAttribute('readonly');
+        el.style.pointerEvents = 'auto';
+      });
+
+      licenseStatusText.textContent = 'Activated';
+      licenseExpiryText.textContent = payload?.expiry ? payload.expiry : 'Activated';
+      licenseBadge.style.display = 'inline-flex';
+      licenseBadge.textContent = `Licensed to ${licenseCustomerEl.value.trim() || 'Customer'} | Exp: ${payload?.expiry || 'N/A'}`;
+
+      setTimeout(() => {
+        document.getElementById('cashier')?.focus();
+      }, 100);
+
+      if (message) showToast(message, 'success');
+    }
+
+    function lockApp(message) {
+      document.body.classList.add('license-locked');
+      document.body.classList.remove('license-unlocked');
+
+      if (licenseGate) {
+        licenseGate.classList.remove('hidden');
+        licenseGate.style.display = 'flex';
+        licenseGate.style.pointerEvents = 'auto';
+        licenseGate.removeAttribute('aria-hidden');
+      }
+
+      document.querySelectorAll('.modal-backdrop').forEach(el => {
+        el.classList.remove('show');
+        el.style.display = 'none';
+        el.style.pointerEvents = 'none';
+      });
+
+      licenseStatusText.textContent = 'Not Activated';
+      licenseExpiryText.textContent = 'Shown after activation';
+      licenseBadge.style.display = 'none';
+      if (message) setLicenseMessage(message);
+    }
+
+    function developerReset() {
+      showConfirm(
+        'This will remove the license and admin access. Machine ID will be retained.',
+        () => {
+          localStorage.removeItem(LICENSE_KEY_STORAGE);
+          sessionStorage.removeItem('petroDropAdmin');
+          sessionStorage.removeItem('petroDropApproverName');
+          location.reload();
+        },
+        'Reset Petro Drop?',
+        'Reset'
+      );
+    }
+
+    function clearLicenseInputs() {
+      licenseCustomerEl.value = '';
+      licenseStationEl.value = '';
+      licenseKeyEl.value = '';
+      setLicenseMessage('Enter customer, station, machine ID, and license key to activate the app.');
+    }
+
+    function bootstrapLicense() {
+      machineIdEl.value = getOrCreateMachineId();
+      const stored = readLicensePayload();
+
+      if (stored && stored.key) {
+        const payload = parseLicenseKey(stored.key);
+        if (
+          payload &&
+          normalizeText(payload.customer) === normalizeText(stored.customer) &&
+          normalizeText(payload.station) === normalizeText(stored.station) &&
+          normalizeText(payload.machineId) === normalizeText(stored.machineId || machineIdEl.value)
+        ) {
+          licenseCustomerEl.value = stored.customer || '';
+          licenseStationEl.value = stored.station || '';
+          licenseKeyEl.value = stored.key || '';
+          licenseExpiryText.textContent = payload.expiry || 'Activated';
+          unlockApp(null, payload);
+          return true;
+        }
+      }
+
+      clearLicenseInputs();
+      licenseStatusText.textContent = 'Not Activated';
+      licenseExpiryText.textContent = 'Shown after activation';
+      lockApp('App locked. Activate your license to continue.');
+      return false;
+    }
+
+    const licenseGate = document.getElementById('licenseGate');
+    const machineIdEl = document.getElementById('machineId');
+    const licenseStatusText = document.getElementById('licenseStatusText');
+    const licenseExpiryText = document.getElementById('licenseExpiryText');
+    const licenseBadge = document.getElementById('licenseBadge');
+    const licenseCustomerEl = document.getElementById('licenseCustomer');
+    const licenseStationEl = document.getElementById('licenseStation');
+    const licenseKeyEl = document.getElementById('licenseKey');
+    const licenseMessageEl = document.getElementById('licenseMessage');
+
+    let activeRecordId = null;
+    let editingRecordId = null;
+
+    function initDefaults() {
+      dateEl.value = `${yyyy}-${mm}-${dd}`;
+      timeEl.value = today.toTimeString().slice(0, 5);
+      dropIdEl.value = nextDropId();
+    }
+
+    function nextDropId() {
+      const maxNum = records.reduce((max, r) => {
+        const n = Number(String(r.id || '').replace('PD-', ''));
+        return Number.isFinite(n) && n > max ? n : max;
+      }, 0);
+      return 'PD-' + String(maxNum + 1).padStart(5, '0');
+    }
+
+    function money(v) {
+      return `RM ${Number(v).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function statusBadge(status) {
+      return `<span class="status ${status.toLowerCase()}">${status}</span>`;
+    }
+
+    function getAdminName() {
+      return (sessionStorage.getItem('petroDropApproverName') || 'Manager / Supervisor').trim();
+    }
+
+    function isAdmin() {
+      return sessionStorage.getItem('petroDropAdmin') === '1';
+    }
+
+    function parseCashierLabel(label) {
+      const text = String(label || '').trim();
+      const match = text.match(/^(.*) \((.*)\)$/);
+      if (match) return { cashier: match[1].trim(), station: match[2].trim() };
+      return { cashier: text, station: '' };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function closeDialog() {
+      if (!customDialog) return;
+      customDialog.classList.remove('show');
+      customDialog.setAttribute('aria-hidden', 'true');
+      customDialog.style.pointerEvents = 'none';
+      dialogTitleEl.textContent = 'Message';
+      dialogMessageEl.textContent = '';
+      dialogExtraEl.innerHTML = '';
+      dialogActionsEl.innerHTML = '';
+      if (typeof dialogCleanup === 'function') dialogCleanup();
+      dialogCleanup = null;
+    }
+
+    function openDialog({ title = 'Message', message = '', extraNode = null, buttons = [] }) {
+      dialogTitleEl.textContent = title;
+      dialogMessageEl.textContent = message;
+      dialogExtraEl.innerHTML = '';
+      dialogActionsEl.innerHTML = '';
+
+      if (extraNode) {
+        dialogExtraEl.appendChild(extraNode);
+      }
+
+      buttons.forEach(({ label, className = 'btn', onClick, autoFocus = false }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = className;
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          onClick?.();
+        });
+        dialogActionsEl.appendChild(btn);
+        if (autoFocus) {
+          setTimeout(() => btn.focus(), 0);
+        }
+      });
+
+      customDialog.classList.add('show');
+      customDialog.setAttribute('aria-hidden', 'false');
+      customDialog.style.pointerEvents = 'auto';
+    }
+
+    function showToast(message, type = 'info', duration = 2400) {
+      if (!toastStack) return;
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastStack.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+
+      window.clearTimeout(toast._hideTimer);
+      toast._hideTimer = window.setTimeout(() => {
+        toast.classList.remove('show');
+        window.setTimeout(() => toast.remove(), 240);
+      }, duration);
+    }
+
+    function showConfirm(message, onConfirm, title = 'Confirm Action', confirmLabel = 'Continue') {
+      openDialog({
+        title,
+        message,
+        buttons: [
+          {
+            label: 'Cancel',
+            className: 'btn secondary',
+            onClick: closeDialog,
+          },
+          {
+            label: confirmLabel,
+            className: 'btn danger',
+            onClick: () => {
+              closeDialog();
+              onConfirm?.();
+            },
+            autoFocus: true,
+          },
+        ],
+      });
+    }
+
+    function showCopyDialog(text) {
+      const wrap = document.createElement('div');
+      wrap.className = 'field';
+      wrap.style.marginTop = '6px';
+
+      const label = document.createElement('label');
+      label.textContent = 'Copy text';
+      const area = document.createElement('textarea');
+      area.readOnly = true;
+      area.value = text;
+
+      wrap.appendChild(label);
+      wrap.appendChild(area);
+
+      openDialog({
+        title: 'Copy Text',
+        message: 'Copy the text below and send it manually if your clipboard is blocked.',
+        extraNode: wrap,
+        buttons: [
+          {
+            label: 'Copy',
+            className: 'btn',
+            onClick: async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                showToast('Text copied to clipboard.', 'success');
+                closeDialog();
+              } catch {
+                area.focus();
+                area.select();
+                try {
+                  document.execCommand('copy');
+                  showToast('Text copied to clipboard.', 'success');
+                  closeDialog();
+                } catch {
+                  showToast('Clipboard copy is blocked. Please select and copy manually.', 'warning');
+                }
+              }
+            },
+            autoFocus: true,
+          },
+          {
+            label: 'Close',
+            className: 'btn secondary',
+            onClick: closeDialog,
+          },
+        ],
+      });
+
+      dialogCleanup = () => {
+        // nothing extra
+      };
+      setTimeout(() => {
+        area.focus();
+        area.select();
+      }, 50);
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filter = document.getElementById('filterStatus').value;
+      const rows = records.filter(r => {
+        const matchesQuery = !q || [r.id, r.date, r.time, r.cashier, r.approvedBy, r.status, r.remarks, r.managerRemark].join(' ').toLowerCase().includes(q);
+        const matchesStatus = filter === 'All' || r.status === filter;
+        return matchesQuery && matchesStatus;
+      });
+
+      body.innerHTML = rows.map(r => {
+        const actions = [`<button type="button" class="btn secondary small" data-action="view" data-id="${r.id}">View</button>`];
+        if (r.status === 'Pending') {
+          actions.push(`<button type="button" class="btn secondary small" data-action="edit" data-id="${r.id}">Edit</button>`);
+        }
+
+        return `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.date}</td>
+          <td>${r.cashier}</td>
+          <td class="amount">${money(r.amount)}</td>
+          <td>${statusBadge(r.status)}</td>
+          <td>${r.approvedBy || 'Pending'}</td>
+          <td><div class="row-actions">${actions.join('')}</div></td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="7" style="text-align:center;color:#a9b8d4;padding:28px;">No money drop records yet.</td></tr>`;
+
+      updateMetrics();
+      updateAdminUI();
+    }
+
+    function updateMetrics() {
+      const todayStr = dateEl.value;
+      const todays = records.filter(r => r.date === todayStr);
+      const pending = todays.filter(r => r.status === 'Pending').length;
+      const approved = todays.filter(r => r.status === 'Approved').length;
+      const total = todays.reduce((sum, r) => sum + r.amount, 0);
+      document.getElementById('metricCount').textContent = todays.length;
+      document.getElementById('metricPending').textContent = pending;
+      document.getElementById('metricApproved').textContent = approved;
+      document.getElementById('metricAmount').textContent = total.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function addRecord() {
+      const cashier = document.getElementById('cashier').value.trim();
+      const date = document.getElementById('dropDate').value;
+      const time = document.getElementById('dropTime').value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const remarks = document.getElementById('remarks').value.trim();
+      const station = document.getElementById('station').value.trim();
+
+      if (!cashier || !date || !time || !Number.isFinite(amount) || amount <= 0) {
+        showToast('Please fill in cashier, date, time, and a valid amount.', 'error');
+        return;
+      }
+
+      const payload = {
+        date,
+        time,
+        cashier: station ? `${cashier} (${station})` : cashier,
+        amount,
+        approvedBy: 'Pending',
+        status: 'Pending',
+        remarks,
+        managerRemark: ''
+      };
+
+      if (editingRecordId) {
+        const idx = records.findIndex(r => r.id === editingRecordId);
+        if (idx === -1) {
+          cancelEdit();
+          return;
+        }
+        records[idx] = { ...records[idx], ...payload };
+        saveRecords();
+        showToast('Money drop record updated.', 'success');
+      } else {
+        const nextId = nextDropId();
+        records.unshift({ id: nextId, ...payload });
+        saveRecords();
+      }
+
+      clearForm(true);
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterStatus').value = 'All';
+      renderTable();
+      dropIdEl.value = nextDropId();
+    }
+
+    function clearForm(keepDateTime = false) {
+      document.getElementById('cashier').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('station').value = '';
+      document.getElementById('remarks').value = '';
+      cancelEdit(false);
+      if (!keepDateTime) {
+        dateEl.value = `${yyyy}-${mm}-${dd}`;
+        timeEl.value = today.toTimeString().slice(0, 5);
+      }
+    }
+
+    function cancelEdit(scroll = false) {
+      editingRecordId = null;
+      document.getElementById('saveRecordBtn').textContent = 'Save Record';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      if (scroll) scrollToForm();
+    }
+
+    function editRecord(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      if (rec.status !== 'Pending') {
+        showToast('Only pending records can be edited.', 'warning');
+        return;
+      }
+      const parsed = parseCashierLabel(rec.cashier);
+      editingRecordId = id;
+      document.getElementById('dropId').value = rec.id;
+      document.getElementById('cashier').value = parsed.cashier;
+      document.getElementById('dropDate').value = rec.date;
+      document.getElementById('dropTime').value = rec.time;
+      document.getElementById('amount').value = rec.amount;
+      document.getElementById('station').value = parsed.station;
+      document.getElementById('remarks').value = rec.remarks || '';
+      document.getElementById('saveRecordBtn').textContent = 'Update Record';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      scrollToForm();
+      setTimeout(() => document.getElementById('cashier').focus(), 50);
+    }
+
+    function scrollToForm() {
+      document.getElementById('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function exportCSV() {
+      const header = ['Drop ID','Date','Time','Cashier','Amount','Approved By','Status','Remarks','Manager Remark'];
+      const rows = [header.join(',')].concat(records.map(r => [
+        r.id,
+        r.date,
+        r.time,
+        `"${String(r.cashier).replace(/"/g,'""')}"`,
+        r.amount.toFixed(2),
+        `"${String(r.approvedBy || '').replace(/"/g,'""')}"`,
+        r.status,
+        `"${String(r.remarks || '').replace(/"/g,'""')}"`,
+        `"${String(r.managerRemark || '').replace(/"/g,'""')}"`
+      ].join(',')));
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'petro_drop_history.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function updateAdminUI() {
+      const admin = isAdmin();
+      clearHistoryBtn.classList.toggle('hidden', !admin);
+      adminLogoutBtn.classList.toggle('hidden', !admin);
+      adminLoginBtn.textContent = admin ? 'Admin Unlocked' : 'Admin Login';
+      adminLoginBtn.disabled = admin;
+    }
+
+    
+    function adminLogin() {
+      if (isAdmin()) {
+        showToast('Admin is already unlocked.', 'info');
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'dialog-form';
+      wrap.innerHTML = `
+        <div class="field">
+          <label for="dialogAdminName">Approver Name</label>
+          <input id="dialogAdminName" type="text" placeholder="Manager / Supervisor name" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="dialogAdminPin">Admin PIN</label>
+          <input id="dialogAdminPin" type="password" placeholder="Enter PIN" autocomplete="off" />
+        </div>
+      `;
+
+      openDialog({
+        title: 'Admin Login',
+        message: 'Enter the admin PIN to unlock history management functions.',
+        extraNode: wrap,
+        buttons: [
+          {
+            label: 'Cancel',
+            className: 'btn secondary',
+            onClick: closeDialog,
+          },
+          {
+            label: 'Unlock',
+            className: 'btn',
+            onClick: () => {
+              const pinEl = wrap.querySelector('#dialogAdminPin');
+              const nameEl = wrap.querySelector('#dialogAdminName');
+              const pin = pinEl.value.trim();
+              if (pin !== ADMIN_PIN) {
+                showToast('Invalid admin PIN.', 'error');
+                pinEl.focus();
+                return;
+              }
+              const approver = nameEl.value.trim() || 'Manager / Supervisor';
+              sessionStorage.setItem('petroDropAdmin', '1');
+              sessionStorage.setItem('petroDropApproverName', approver);
+              closeDialog();
+              updateAdminUI();
+              renderTable();
+              showToast('Admin access unlocked.', 'success');
+            },
+            autoFocus: true,
+          },
+        ],
+      });
+
+      const nameEl = wrap.querySelector('#dialogAdminName');
+      const pinEl = wrap.querySelector('#dialogAdminPin');
+      nameEl.value = sessionStorage.getItem('petroDropApproverName') || 'Manager / Supervisor';
+      setTimeout(() => nameEl.focus(), 50);
+      wrap.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          pinEl.focus();
+        }
+      });
+    }
+
+    function closeAdminModal() {
+      closeDialog();
+    }
+
+    function submitAdminLogin() {
+      adminLogin();
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('petroDropAdmin');
+      sessionStorage.removeItem('petroDropApproverName');
+      updateAdminUI();
+      renderTable();
+      showToast('Admin access removed.', 'success');
+    }
+
+    function clearHistory() {
+      if (!isAdmin()) {
+        showToast('Admin access required.', 'error');
+        return;
+      }
+      showConfirm(
+        'Clear all money drop history records? This cannot be undone.',
+        () => {
+          records.length = 0;
+          saveRecords();
+          closeRecordModal();
+          renderTable();
+          showToast('Money drop history cleared.', 'success');
+        },
+        'Clear History?',
+        'Clear'
+      );
+    }
+
+
+    function openQuickStatus(id, status) {
+      if (!isAdmin()) {
+        showToast('Admin access required.', 'error');
+        return;
+      }
+      const rec = records.find(r => r.id === id);
+      if (!rec || rec.status !== 'Pending') return;
+      const note = status === 'Approved' ? 'Approved after review.' : 'Rejected after review.';
+      rec.status = status;
+      rec.approvedBy = getAdminName();
+      rec.managerRemark = note;
+      saveRecords();
+      renderTable();
+    }
+
+    
+    function viewRecord(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      activeRecordId = id;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'detail-grid';
+
+      const details = [
+        ['Drop ID', rec.id],
+        ['Date & Time', `${rec.date} ${rec.time}`],
+        ['Cashier', rec.cashier],
+        ['Amount', money(rec.amount)],
+        ['Approved By', rec.approvedBy || 'Pending'],
+        ['Status', statusBadge(rec.status)],
+        ['Staff Remarks', (rec.remarks || 'No remarks provided.').replace(/</g,'&lt;').replace(/>/g,'&gt;')],
+        ['Manager / Supervisor Remarks', (rec.managerRemark || 'No approval note yet.').replace(/</g,'&lt;').replace(/>/g,'&gt;')],
+      ];
+
+      wrap.innerHTML = details.map(([label, value], idx) => {
+        const full = idx >= 6 ? ' full' : '';
+        return `<div class="detail${full}"><div class="k">${label}</div><div class="v">${value}</div></div>`;
+      }).join('');
+
+      const canApprove = isAdmin() && rec.status === 'Pending';
+      let remarkInput = null;
+
+      if (canApprove) {
+        const remarkField = document.createElement('div');
+        remarkField.className = 'field full';
+        remarkField.style.marginTop = '14px';
+        remarkField.innerHTML = `
+          <label for="dialogManagerRemark">Manager / Supervisor Remarks</label>
+          <textarea id="dialogManagerRemark" placeholder="Write approval or rejection note..."></textarea>
+        `;
+        wrap.appendChild(remarkField);
+        remarkInput = remarkField.querySelector('#dialogManagerRemark');
+        remarkInput.value = rec.managerRemark || '';
+      }
+
+      const approveRecord = (status) => {
+        if (!isAdmin()) {
+          showToast('Admin access required.', 'error');
+          return;
+        }
+        rec.status = status;
+        rec.approvedBy = getAdminName();
+        rec.managerRemark = remarkInput?.value.trim() || (status === 'Approved' ? 'Approved after review.' : 'Rejected after review.');
+        saveRecords();
+        closeDialog();
+        renderTable();
+        showToast(`Money drop ${status.toLowerCase()}.`, 'success');
+      };
+
+      openDialog({
+        title: 'Money Drop Details',
+        message: 'View the full submission and approve or reject if you are logged in as admin.',
+        extraNode: wrap,
+        buttons: canApprove ? [
+          {
+            label: 'Reject',
+            className: 'btn danger',
+            onClick: () => approveRecord('Rejected'),
+          },
+          {
+            label: 'Approve',
+            className: 'btn',
+            onClick: () => approveRecord('Approved'),
+            autoFocus: true,
+          },
+          {
+            label: 'Close',
+            className: 'btn secondary',
+            onClick: closeDialog,
+          },
+        ] : [
+          {
+            label: 'Close',
+            className: 'btn secondary',
+            onClick: closeDialog,
+            autoFocus: true,
+          },
+        ],
+      });
+
+      if (remarkInput) {
+        setTimeout(() => remarkInput.focus(), 50);
+      }
+    }
+
+    function modalSetStatus(status) {
+      const rec = records.find(r => r.id === activeRecordId);
+      if (!rec) return;
+      if (!isAdmin()) {
+        showToast('Admin access required.', 'error');
+        return;
+      }
+      rec.status = status;
+      rec.approvedBy = getAdminName();
+      rec.managerRemark = managerRemark.value.trim() || (status === 'Approved' ? 'Approved after review.' : 'Rejected after review.');
+      saveRecords();
+      closeRecordModal();
+      renderTable();
+      showToast(`Money drop ${status.toLowerCase()}.`, 'success');
+    }
+
+    function closeRecordModal() {
+      closeDialog();
+      activeRecordId = null;
+    }
+
+adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) closeAdminModal();
+    });
+
+    recordModal.addEventListener('click', (e) => {
+      if (e.target === recordModal) closeRecordModal();
+    });
+
+    customDialog.addEventListener('click', (e) => {
+      if (e.target === customDialog) closeDialog();
+    });
+
+
+    document.getElementById('adminLoginBtn')?.addEventListener('click', adminLogin);
+    document.getElementById('clearHistoryBtn')?.addEventListener('click', clearHistory);
+    document.getElementById('adminLogoutBtn')?.addEventListener('click', adminLogout);
+    document.getElementById('saveRecordBtn')?.addEventListener('click', addRecord);
+    document.getElementById('cancelEditBtn')?.addEventListener('click', () => cancelEdit());
+    document.getElementById('licenseBadge')?.addEventListener('click', () => showToast('License active.', 'success'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'R' || e.key === 'r')) {
+        e.preventDefault();
+        developerReset();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeAdminModal();
+        closeRecordModal();
+        closeDialog();
+      }
+      if (e.key === 'Enter' && adminModal.classList.contains('show')) submitAdminLogin();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.body.style.pointerEvents = 'auto';
+      document.documentElement.style.pointerEvents = 'auto';
+      document.querySelectorAll('input, textarea, select, button').forEach(el => {
+        el.style.pointerEvents = 'auto';
+      });
+    });
+
+    bootstrapLicense();
+    initDefaults();
+    updateAdminUI();
+    renderTable();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
